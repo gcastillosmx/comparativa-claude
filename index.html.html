@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa Claude: 3 Opciones</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f0f13; color: #e8e6f0; min-height: 100vh; padding: 32px 24px; }
+  h1 { text-align: center; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.5px; color: #fff; margin-bottom: 8px; }
+  .subtitle { text-align: center; font-size: 0.85rem; color: #888; margin-bottom: 32px; }
+  .tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .tab { padding: 10px 22px; border-radius: 8px; border: 1.5px solid #2a2a35; background: #1a1a22; color: #aaa; cursor: pointer; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+  .tab:hover { border-color: #555; color: #ddd; }
+  .tab.active { background: #2d2060; border-color: #7c5cfc; color: #c4b5fd; }
+  .tab.active.op2 { background: #1a2d1a; border-color: #4caf50; color: #86efac; }
+  .tab.active.op3 { background: #2d1a0e; border-color: #f97316; color: #fdba74; }
+  .card { background: #16161e; border: 1px solid #2a2a35; border-radius: 16px; padding: 28px; max-width: 860px; margin: 0 auto; display: none; }
+  .card.visible { display: block; }
+  .card-header { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; padding-bottom: 18px; border-bottom: 1px solid #2a2a35; }
+  .badge { font-size: 0.7rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .badge-purple { background: #2d2060; color: #c4b5fd; border: 1px solid #7c5cfc; }
+  .badge-green { background: #1a2d1a; color: #86efac; border: 1px solid #4caf50; }
+  .badge-orange { background: #2d1a0e; color: #fdba74; border: 1px solid #f97316; }
+  .card-title { font-size: 1.2rem; font-weight: 700; color: #fff; }
+  .card-sub { font-size: 0.8rem; color: #888; margin-top: 2px; }
+  .section { margin-bottom: 22px; }
+  .section-label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 10px; }
+  .section-label.purple { color: #9d77ff; }
+  .section-label.green { color: #4caf50; }
+  .section-label.orange { color: #f97316; }
+  .what-box { background: #1e1e28; border-radius: 10px; padding: 14px 16px; font-size: 0.88rem; line-height: 1.6; color: #ccc; }
+  .req-list { display: flex; flex-direction: column; gap: 6px; }
+  .req-item { display: flex; align-items: center; gap: 10px; font-size: 0.84rem; color: #bbb; }
+  .req-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .dot-purple { background: #7c5cfc; }
+  .dot-green { background: #4caf50; }
+  .dot-orange { background: #f97316; }
+  .req-status { margin-left: auto; font-size: 0.75rem; padding: 2px 8px; border-radius: 10px; }
+  .ok { background: #1a2d1a; color: #86efac; }
+  .pend { background: #2d2010; color: #fbbf24; }
+  .flow { background: #0d0d12; border-radius: 10px; padding: 16px; font-family: 'Courier New', monospace; font-size: 0.78rem; line-height: 1.8; color: #a0a0b0; overflow-x: auto; }
+  .flow .purple { color: #c4b5fd; }
+  .flow .green { color: #86efac; }
+  .flow .orange { color: #fdba74; }
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .step { display: flex; gap: 12px; align-items: flex-start; }
+  .step-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .num-purple { background: #2d2060; color: #c4b5fd; border: 1px solid #7c5cfc; }
+  .num-green { background: #1a2d1a; color: #86efac; border: 1px solid #4caf50; }
+  .num-orange { background: #2d1a0e; color: #fdba74; border: 1px solid #f97316; }
+  .step-content { flex: 1; }
+  .step-title { font-size: 0.84rem; font-weight: 600; color: #ddd; margin-bottom: 2px; }
+  .step-desc { font-size: 0.78rem; color: #888; line-height: 1.5; }
+  .code-box { background: #0d0d12; border-radius: 10px; padding: 16px; font-family: 'Courier New', monospace; font-size: 0.76rem; line-height: 1.7; color: #a0a0b0; overflow-x: auto; border-left: 3px solid #2a2a35; }
+  .code-box .kw { color: #c4b5fd; }
+  .code-box .str { color: #86efac; }
+  .code-box .cm { color: #555; }
+  .code-box .fn { color: #fdba74; }
+  .cost-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .cost-item { background: #1e1e28; border-radius: 10px; padding: 14px; }
+  .cost-label { font-size: 0.72rem; color: #666; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .cost-value { font-size: 1.1rem; font-weight: 700; color: #fff; }
+  .cost-note { font-size: 0.72rem; color: #888; margin-top: 3px; }
+  .cost-highlight { grid-column: 1 / -1; background: #1a1a10; border: 1px solid #3a3a10; border-radius: 10px; padding: 14px; font-size: 0.82rem; color: #fbbf24; line-height: 1.5; }
+  hr { border: none; border-top: 1px solid #2a2a35; margin: 18px 0; }
+  .summary { max-width: 860px; margin: 24px auto 0; background: #16161e; border: 1px solid #2a2a35; border-radius: 12px; padding: 20px 24px; }
+  .summary-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #666; margin-bottom: 14px; }
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .summary-col { text-align: center; }
+  .summary-name { font-size: 0.78rem; font-weight: 600; margin-bottom: 6px; }
+  .summary-use { font-size: 0.72rem; color: #888; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<h1>Comparativa: 3 Formas de Usar Claude</h1>
+<p class="subtitle">Selecciona una opción para ver el detalle completo</p>
+
+<div class="tabs">
+  <div class="tab active op1" onclick="show(1)">① Claude.ai + Projects</div>
+  <div class="tab op2" onclick="show(2)">② Claude Code en VS Code</div>
+  <div class="tab op3" onclick="show(3)">③ Anthropic Console / API</div>
+</div>
+
+<!-- OPCIÓN 1 -->
+<div class="card visible" id="card1">
+  <div class="card-header">
+    <div><div class="card-title">Claude.ai + Projects</div><div class="card-sub">Capa Web · No-Code · Interfaz visual</div></div>
+    <span class="badge badge-purple">Opción 1</span>
+  </div>
+  <div class="section">
+    <div class="section-label purple">¿Qué es?</div>
+    <div class="what-box">Es el chat web de Claude con proyectos persistentes. Puedes configurar instrucciones personalizadas del agente, cargar documentos de referencia (Project Knowledge) y trabajar con Artifacts — todo desde el navegador, sin instalar nada ni escribir código.</div>
+  </div>
+  <div class="section">
+    <div class="section-label purple">Requisitos</div>
+    <div class="req-list">
+      <div class="req-item"><div class="req-dot dot-purple"></div>Navegador web<span class="req-status ok">✅ Tienes</span></div>
+      <div class="req-item"><div class="req-dot dot-purple"></div>Cuenta en claude.ai<span class="req-status ok">✅ Tienes</span></div>
+      <div class="req-item"><div class="req-dot dot-purple"></div>Plan Free (Projects básico) o Pro (más cuota)<span class="req-status ok">✅ Free activo</span></div>
+      <div class="req-item"><div class="req-dot dot-purple"></div>Archivos PDF/DOCX de tus documentos<span class="req-status ok">✅ Tienes</span></div>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label purple">Flujo completo</div>
+    <div class="flow">
+<span class="purple">TÚ (navegador)</span><br>
+│<br>
+├── <span class="purple">Creas un Project</span><br>
+│   └── Barra lateral → Projects → + New project<br>
+│<br>
+├── <span class="purple">Custom Instructions</span><br>
+│   └── "Actúa como asistente jurídico-filosófico..."<br>
+│<br>
+├── <span class="purple">Project Knowledge</span><br>
+│   ├── Ética a Nicómaco.pdf  (~150K tokens)<br>
+│   ├── Constitución CPEUM.pdf<br>
+│   └── CADH.pdf<br>
+│       └── RAG extrae solo lo relevante por consulta<br>
+│<br>
+└── <span class="purple">Conversación</span><br>
+    ├── Tú preguntas en lenguaje natural<br>
+    ├── Claude responde con base en Knowledge<br>
+    └── <span class="purple">Artifact</span> → panel lateral con resultado
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label purple">Configuración paso a paso</div>
+    <div class="steps">
+      <div class="step"><div class="step-num num-purple">1</div><div class="step-content"><div class="step-title">Crear el Project</div><div class="step-desc">Barra lateral izquierda → "Projects" → "+ New project" → escribe el nombre</div></div></div>
+      <div class="step"><div class="step-num num-purple">2</div><div class="step-content"><div class="step-title">Escribir Custom Instructions</div><div class="step-desc">Clic en "Set custom instructions" → defines rol, tono, objetivo y restricciones del agente en lenguaje natural</div></div></div>
+      <div class="step"><div class="step-num num-purple">3</div><div class="step-content"><div class="step-title">Subir documentos a Knowledge</div><div class="step-desc">Panel derecho → "+" → "Upload from device" → seleccionas tus PDFs desde la PC</div></div></div>
+      <div class="step"><div class="step-num num-purple">4</div><div class="step-content"><div class="step-title">Abrir conversación nueva</div><div class="step-desc">Botón "+ New chat" dentro del proyecto → Claude ya tiene tus instrucciones y documentos disponibles</div></div></div>
+      <div class="step"><div class="step-num num-purple">5</div><div class="step-content"><div class="step-title">Trabajar</div><div class="step-desc">Escribes tu consulta en lenguaje natural → recibes análisis + Artifact en panel lateral</div></div></div>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label purple">Cómo se ve el "programa"</div>
+    <div class="code-box">
+<span class="cm"># No hay programa — todo es lenguaje natural</span><br>
+<br>
+<span class="cm"># Custom Instructions (lo que escribes en el proyecto):</span><br>
+<span class="str">"Actúa como asistente de investigación jurídico-filosófica.</span><br>
+<span class="str"> Analiza la teoría de justicia de Aristóteles (Ética a</span><br>
+<span class="str"> Nicómaco, Libro V) y relacíonala con tutela judicial</span><br>
+<span class="str"> efectiva: Arts. 1, 17, 103, 107 CPEUM y Arts. 8, 25 CADH.</span><br>
+<span class="str"> Cita con precisión las fuentes cargadas en Knowledge."</span><br>
+<br>
+<span class="cm"># Consulta en el chat (lenguaje natural):</span><br>
+<span class="str">"Compara la justicia distributiva aristotélica</span><br>
+<span class="str"> con la función del artículo 17 constitucional"</span>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label purple">Costo</div>
+    <div class="cost-grid">
+      <div class="cost-item"><div class="cost-label">Plan Free</div><div class="cost-value">$0 USD</div><div class="cost-note">~9 msgs equivalentes / ventana 5 hrs</div></div>
+      <div class="cost-item"><div class="cost-label">Plan Pro anual</div><div class="cost-value">$232 USD/año</div><div class="cost-note">~45 msgs / ventana · incluye IVA 16%</div></div>
+      <div class="cost-item"><div class="cost-label">Pro mensual</div><div class="cost-value">$23.20 USD/mes</div><div class="cost-note">Con IVA 16% · ~$406 MXN</div></div>
+      <div class="cost-item"><div class="cost-label">Límite contexto</div><div class="cost-value">200K tokens</div><div class="cost-note">~260 páginas por conversación</div></div>
+      <div class="cost-highlight">⚠️ Libros de 400 páginas (~300K tokens) superan el límite del chat. Para esos casos usar Opción 3.</div>
+    </div>
+  </div>
+</div>
+
+<!-- OPCIÓN 2 -->
+<div class="card" id="card2">
+  <div class="card-header">
+    <div><div class="card-title">Claude Code en VS Code</div><div class="card-sub">Capa API · Pro-Code · Editor de código</div></div>
+    <span class="badge badge-green">Opción 2</span>
+  </div>
+  <div class="section">
+    <div class="section-label green">¿Qué es?</div>
+    <div class="what-box">Es Claude directamente dentro de tu editor VS Code. Claude lee tus archivos locales, escribe código en ellos, ejecuta comandos en terminal y corrige errores — sin copiar y pegar nada entre ventanas. Ideal para proyectos de redes de transporte, algoritmos y análisis computacional.</div>
+  </div>
+  <div class="section">
+    <div class="section-label green">Requisitos</div>
+    <div class="req-list">
+      <div class="req-item"><div class="req-dot dot-green"></div>VS Code instalado<span class="req-status ok">✅ Tienes</span></div>
+      <div class="req-item"><div class="req-dot dot-green"></div>Extensión Claude Code en VS Code<span class="req-status ok">✅ Tienes</span></div>
+      <div class="req-item"><div class="req-dot dot-green"></div>Node.js v18 o mayor<span class="req-status ok">✅ v24.16.0</span></div>
+      <div class="req-item"><div class="req-dot dot-green"></div>Visual Studio Build Tools<span class="req-status ok">✅ 2026 v18.7</span></div>
+      <div class="req-item"><div class="req-dot dot-green"></div>Plan Pro en Claude.ai<span class="req-status pend">⏳ Pendiente</span></div>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label green">Flujo completo</div>
+    <div class="flow">
+<span class="green">TÚ (dentro de VS Code)</span><br>
+│<br>
+├── <span class="green">Abres tu carpeta de proyecto</span><br>
+│   └── Archivo → Abrir carpeta → /proyecto_redes/<br>
+│<br>
+├── <span class="green">Abres panel Claude Code</span><br>
+│   └── Ícono Claude en barra lateral izquierda<br>
+│<br>
+├── <span class="green">Le describes lo que necesitas</span><br>
+│   └── "Crea un programa Python que calcule<br>
+│        max-flow y betweenness en esta red"<br>
+│<br>
+├── <span class="green">Claude trabaja directamente en tus archivos</span><br>
+│   ├── Escribe el código en tu archivo .py<br>
+│   ├── Lo guarda en tu carpeta<br>
+│   ├── Ejecuta en terminal<br>
+│   └── Muestra resultados y corrige errores<br>
+│<br>
+└── <span class="green">Tú revisas y apruebas los cambios</span><br>
+    └── "Ajusta para grafos dirigidos con pesos"
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label green">Configuración paso a paso</div>
+    <div class="steps">
+      <div class="step"><div class="step-num num-green">1</div><div class="step-content"><div class="step-title">Contratar Plan Pro</div><div class="step-desc">claude.ai → Settings → Billing → Pro anual ($200 USD + IVA)</div></div></div>
+      <div class="step"><div class="step-num num-green">2</div><div class="step-content"><div class="step-title">Abrir Claude Code en VS Code</div><div class="step-desc">Ícono de Claude en barra lateral izquierda → aparece pantalla de login</div></div></div>
+      <div class="step"><div class="step-num num-green">3</div><div class="step-content"><div class="step-title">Iniciar sesión con Claude.ai Subscription</div><div class="step-desc">Clic en botón naranja → ingresa tu correo y contraseña de Claude.ai</div></div></div>
+      <div class="step"><div class="step-num num-green">4</div><div class="step-content"><div class="step-title">Abrir tu carpeta de proyecto</div><div class="step-desc">VS Code → Archivo → Abrir carpeta → selecciona la carpeta donde guardarás tus scripts</div></div></div>
+      <div class="step"><div class="step-num num-green">5</div><div class="step-content"><div class="step-title">Describir la tarea en lenguaje natural</div><div class="step-desc">En el panel de Claude Code escribe qué necesitas → Claude escribe, ejecuta y corrige el código por ti</div></div></div>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label green">Cómo se ve el "programa"</div>
+    <div class="code-box">
+<span class="cm"># Claude escribe esto directamente en tu archivo .py</span><br>
+<span class="cm"># Tú solo describes qué quieres en lenguaje natural</span><br>
+<br>
+<span class="kw">import</span> networkx <span class="kw">as</span> nx<br>
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt<br>
+<br>
+<span class="cm"># Crear red de transporte</span><br>
+G = nx.<span class="fn">DiGraph</span>()<br>
+G.<span class="fn">add_edge</span>(<span class="str">'Origen'</span>, <span class="str">'Nodo_A'</span>, capacity=15)<br>
+G.<span class="fn">add_edge</span>(<span class="str">'Nodo_A'</span>, <span class="str">'Destino'</span>, capacity=10)<br>
+<br>
+<span class="cm"># Calcular flujo máximo</span><br>
+flow_val, flow_dict = nx.<span class="fn">maximum_flow</span>(G, <span class="str">'Origen'</span>, <span class="str">'Destino'</span>)<br>
+<br>
+<span class="cm"># Calcular centralidad betweenness</span><br>
+centrality = nx.<span class="fn">betweenness_centrality</span>(G)<br>
+<br>
+<span class="fn">print</span>(<span class="str">f"Flujo máximo: {flow_val}"</span>)<br>
+<span class="fn">print</span>(<span class="str">f"Nodos críticos: {centrality}"</span>)
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label green">Costo</div>
+    <div class="cost-grid">
+      <div class="cost-item"><div class="cost-label">Plan Pro anual (requerido)</div><div class="cost-value">$232 USD/año</div><div class="cost-note">Incluye IVA 16% · ~$4,060 MXN/año</div></div>
+      <div class="cost-item"><div class="cost-label">Costo adicional por código</div><div class="cost-value">$0 extra</div><div class="cost-note">Se descuenta de tu cuota Pro incluida</div></div>
+      <div class="cost-item"><div class="cost-label">Cuota compartida con chat</div><div class="cost-value">~45 msgs / 5 hrs</div><div class="cost-note">Chat + Claude Code comparten la misma cuota</div></div>
+      <div class="cost-item"><div class="cost-label">Límite contexto</div><div class="cost-value">200K tokens</div><div class="cost-note">Mismo límite que el chat web</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPCIÓN 3 -->
+<div class="card" id="card3">
+  <div class="card-header">
+    <div><div class="card-title">Anthropic Console / API</div><div class="card-sub">Capa API directa · Pro-Code · 1 millón de tokens</div></div>
+    <span class="badge badge-orange">Opción 3</span>
+  </div>
+  <div class="section">
+    <div class="section-label orange">¿Qué es?</div>
+    <div class="what-box">Acceso directo al motor de Claude sin interfaz visual. Un programa Python actúa de mensajero: lee tus PDFs desde la PC, los convierte a texto y los manda a Claude vía API. La ventaja clave es la ventana de 1 millón de tokens — puedes mandar 3 libros de 400 páginas simultáneamente y Claude los tiene todos en mente al mismo tiempo, sin fragmentación ni RAG.</div>
+  </div>
+  <div class="section">
+    <div class="section-label orange">Requisitos</div>
+    <div class="req-list">
+      <div class="req-item"><div class="req-dot dot-orange"></div>Cuenta en console.anthropic.com<span class="req-status ok">✅ Tienes</span></div>
+      <div class="req-item"><div class="req-dot dot-orange"></div>Python 3.8 o mayor<span class="req-status ok">✅ v3.14.6</span></div>
+      <div class="req-item"><div class="req-dot dot-orange"></div>VS Code (para editar el programa)<span class="req-status ok">✅ Tienes</span></div>
+      <div class="req-item"><div class="req-dot dot-orange"></div>Créditos en Console (~$5 USD mínimo)<span class="req-status pend">⏳ Pendiente</span></div>
+      <div class="req-item"><div class="req-dot dot-orange"></div>API Key generada en Console<span class="req-status pend">⏳ Pendiente</span></div>
+      <div class="req-item"><div class="req-dot dot-orange"></div>Librerías Python: anthropic, pymupdf<span class="req-status pend">⏳ Por instalar</span></div>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label orange">Flujo completo</div>
+    <div class="flow">
+<span class="orange">TU PC (carpeta de documentos)</span><br>
+├── Etica_Nicomaco.pdf      (~150K tokens)<br>
+├── Constitucion_CPEUM.pdf  (~80K tokens)<br>
+└── CADH.pdf                (~30K tokens)<br>
+         │<br>
+         ▼<br>
+<span class="orange">PROGRAMA PYTHON (mensajero)</span><br>
+├── Lee los PDFs con pymupdf<br>
+├── Convierte a texto plano<br>
+├── Agrega tu pregunta de análisis<br>
+└── Envía todo a la API de Anthropic<br>
+         │<br>
+         ▼<br>
+<span class="orange">CLAUDE API (1,000,000 tokens)</span><br>
+├── Recibe los 3 libros COMPLETOS<br>
+├── Los tiene TODOS en mente simultáneamente<br>
+├── Sin RAG · Sin fragmentación<br>
+└── Genera análisis integral<br>
+         │<br>
+         ▼<br>
+<span class="orange">TU PC (resultado)</span><br>
+└── Guarda respuesta en analisis_resultado.docx
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label orange">Configuración paso a paso</div>
+    <div class="steps">
+      <div class="step"><div class="step-num num-orange">1</div><div class="step-content"><div class="step-title">Cargar créditos en Console</div><div class="step-desc">console.anthropic.com → Settings → Billing → Add credits → mínimo $5 USD con tarjeta</div></div></div>
+      <div class="step"><div class="step-num num-orange">2</div><div class="step-content"><div class="step-title">Generar API Key</div><div class="step-desc">Console → Settings → API Keys → "+ Create Key" → ponle nombre → copiarla (solo se muestra una vez) → guardarla en lugar seguro</div></div></div>
+      <div class="step"><div class="step-num num-orange">3</div><div class="step-content"><div class="step-title">Instalar librerías Python</div><div class="step-desc">Abres terminal en VS Code → escribes: pip install anthropic pymupdf python-docx</div></div></div>
+      <div class="step"><div class="step-num num-orange">4</div><div class="step-content"><div class="step-title">Crear el programa mensajero</div><div class="step-desc">VS Code → archivo nuevo → analisis_juridico.py → yo te escribo el código completo listo para usar</div></div></div>
+      <div class="step"><div class="step-num num-orange">5</div><div class="step-content"><div class="step-title">Ejecutar y recibir análisis</div><div class="step-desc">Terminal → python analisis_juridico.py → el programa manda los libros, Claude responde, el resultado se guarda en tu PC</div></div></div>
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label orange">Cómo se ve el programa</div>
+    <div class="code-box">
+<span class="cm"># analisis_juridico.py — solo cambias las 3 líneas marcadas</span><br>
+<br>
+<span class="kw">import</span> anthropic, fitz, pathlib<br>
+<br>
+<span class="cm"># CAMBIA ESTO: tu API Key de Console</span><br>
+API_KEY = <span class="str">"sk-ant-api03-..."</span><br>
+<br>
+<span class="cm"># CAMBIA ESTO: ruta de tus PDFs</span><br>
+LIBROS = [<span class="str">"C:/Documentos/Etica_Nicomaco.pdf"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"C:/Documentos/Constitucion.pdf"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"C:/Documentos/CADH.pdf"</span>]<br>
+<br>
+<span class="cm"># CAMBIA ESTO: tu pregunta de análisis</span><br>
+PREGUNTA = <span class="str">"Relaciona la justicia distributiva aristotélica con el Art. 17"</span><br>
+<br>
+<span class="cm"># El resto lo hace el programa automáticamente</span><br>
+texto = <span class="str">""</span><br>
+<span class="kw">for</span> libro <span class="kw">in</span> LIBROS:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;doc = fitz.<span class="fn">open</span>(libro)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;texto += <span class="str">" "</span>.<span class="fn">join</span>([p.<span class="fn">get_text</span>() <span class="kw">for</span> p <span class="kw">in</span> doc])<br>
+<br>
+cliente = anthropic.<span class="fn">Anthropic</span>(api_key=API_KEY)<br>
+respuesta = cliente.messages.<span class="fn">create</span>(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;model=<span class="str">"claude-sonnet-4-6"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;max_tokens=4000,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;messages=[{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: texto + PREGUNTA}]<br>
+)<br>
+<span class="fn">print</span>(respuesta.content[0].text)
+    </div>
+  </div>
+  <hr>
+  <div class="section">
+    <div class="section-label orange">Costo</div>
+    <div class="cost-grid">
+      <div class="cost-item"><div class="cost-label">Créditos iniciales mínimos</div><div class="cost-value">$5 USD</div><div class="cost-note">Para activar el acceso a la API</div></div>
+      <div class="cost-item"><div class="cost-label">Por análisis (3 libros 400 págs)</div><div class="cost-value">~$2 USD</div><div class="cost-note">Entrada ~$1.50 + salida ~$0.50</div></div>
+      <div class="cost-item"><div class="cost-label">Con $20 USD de créditos</div><div class="cost-value">~10 análisis</div><div class="cost-note">Completos de 3 libros cada uno</div></div>
+      <div class="cost-item"><div class="cost-label">Ventana de contexto</div><div class="cost-value">1,000,000 tokens</div><div class="cost-note">~3 libros de 400 págs simultáneos</div></div>
+      <div class="cost-highlight">💡 No requiere plan Pro. Independiente de Claude.ai. Solo pagas lo que usas, sin mensualidad fija.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Resumen -->
+<div class="summary">
+  <div class="summary-title">Cuándo usar cada opción</div>
+  <div class="summary-grid">
+    <div class="summary-col">
+      <div class="summary-name" style="color:#c4b5fd">① Claude.ai + Projects</div>
+      <div class="summary-use">Análisis jurídico, redacción, documentos cortos (&lt;260 págs), trabajo visual sin código</div>
+    </div>
+    <div class="summary-col">
+      <div class="summary-name" style="color:#86efac">② Claude Code en VS Code</div>
+      <div class="summary-use">Redes de transporte, algoritmos, código Python, trabajo con archivos locales en el editor</div>
+    </div>
+    <div class="summary-col">
+      <div class="summary-name" style="color:#fdba74">③ Anthropic Console / API</div>
+      <div class="summary-use">Libros completos 400+ págs, análisis integral sin fragmentación, 3 libros simultáneos</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function show(n) {
+    document.querySelectorAll('.card').forEach(c => c.classList.remove('visible'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('card' + n).classList.add('visible');
+    const tabs = document.querySelectorAll('.tab');
+    tabs[n-1].classList.add('active');
+    if(n===2) tabs[1].classList.add('op2');
+    if(n===3) tabs[2].classList.add('op3');
+  }
+</script>
+</body>
+</html>
